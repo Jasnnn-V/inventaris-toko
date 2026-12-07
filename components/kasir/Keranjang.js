@@ -68,16 +68,8 @@ export default function Keranjang() {
             <Minus size={14} aria-hidden="true" />
           </button>
 
-          <input
-            type="number"
-            min={1}
-            max={i.stok}
-            value={i.jumlah}
-            onChange={(e) => ubahJumlah(i.id, e.target.value)}
-            aria-label={`Jumlah ${i.nama}`}
-            className="w-14 rounded border border-slate-300 px-1 py-1 text-center"
-          />
-
+          <InputJumlah item={i} onUbah={ubahJumlah} />
+          
           <button
             type="button"
             onClick={() => ubahJumlah(i.id, i.jumlah + 1)}

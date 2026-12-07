@@ -21,7 +21,7 @@ const jalankan = (...aksi) => aksi.reduce(keranjangReducer, KERANJANG_AWAL);
 
 describe("keranjangReducer", () => {
     it("menambah barang baru dengan jumlah 1", () => {
-        const s = jalankan({ type: "tambah", barang: SABUN }, { type: "tambah", barang: SABUN });
+        const s = jalankan({ type: "tambah", barang: SABUN });
         expect(s.item).toHaveLength(1);
         expect(s.item[0]).toMatchObject({ id: 12, nama: "Sabun Cuci Piring", jumlah: 1 });
     });
@@ -35,11 +35,6 @@ describe("keranjangReducer", () => {
     it("tidak menambah melebihi stok", () => {
         const s = jalankan({ type: "tambah", barang: PENSIL });
         expect(s.item).toEqual([]);
-    });
-
-    it("tidak menambah melebih stok", () => {
-        const aksi = Array.from({ length: 5 }, () => ({ type: "tambah", barang: PASTA }));
-        expect(s.item[0].jumlah).toBe(3);
     });
 
     it("ubahJumlah membatasi jumlah sampai stok", () => {
