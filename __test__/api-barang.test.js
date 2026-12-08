@@ -43,7 +43,7 @@ const konteks = (id) => ({ params: Promise.resolve({ id: String(id) }) });
 const BARU = {
   kode: "ATK-004",
   nama: "Penggaris 30 cm",
-  kategori: "Alat Tulis",
+  kategori_id: "1",
   harga: "7000",
   stok: "10",
   satuan: "pcs",
@@ -71,12 +71,19 @@ describe("POST /api/barang", () => {
     const [[{ jumlah }]] = await pool.query("SELECT COUNT(*) AS jumlah FROM barang");
     expect(jumlah).toBe(13);
     expect(revalidateTag).toHaveBeenCalledWith("barang", { expire: 0 });
+    expect(revalidateTag).toHaveBeenCalledWith("kategori", { expire: 0 });
   });
 
   it("409 untuk kode yang sudah dipakai", async () => {
     const res = await POST(minta("/api/barang", "POST", { ...BARU, kode: "ATK-001" }));
     expect(res.status).toBe(409);
     expect((await res.json()).galat.kode).toBe("Kode sudah dipakai barang lain.");
+  });
+
+  it("400 untuk kategori yang tidak ada (foreign key)", async () => {
+    const res = await POST(minta("/api/barang", "POST", { ...BARU, kategori_id: "99" }));
+    expect(res.status).toBe(400);
+    expect((await res.json()).galat).toEqual({ kategori_id: "Kategori tidak ada." });
   });
 
   it("400 dengan galat per kolom untuk data tidak valid", async () => {
@@ -104,6 +111,7 @@ describe("/api/barang/[id]", () => {
         ...BARU,
         kode: "KBR-003",
         nama: "Sabun Cuci Piring",
+        kategori_id: "4",
         stok: "5",
       }),
       konteks(12),
@@ -129,11 +137,10 @@ describe("/api/barang/[id]", () => {
     ).toBe(404);
   });
 
-  it("DELETE barang yang pernah terjual ditolak foreign key (ditangani di P15)", async () => {
-    await expect(DELETE(minta("/api/barang/12", "DELETE"), konteks(12))).rejects.toMatchObject({
-      code: "ER_ROW_IS_REFERENCED_2",
-      errno: 1451,
-    });
+  it("DELETE barang yang pernah terjual 409, bukan 500", async () => {
+    const res = await DELETE(minta("/api/barang/12", "DELETE"), konteks(12));
+    expect(res.status).toBe(409);
+    expect((await res.json()).pesan).toBe("Data masih dipakai data lain (sudah pernah terjual).");
   });
 });
 

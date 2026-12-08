@@ -3,17 +3,9 @@
 import { useActionState } from "react";
 import Link from "next/link";
 import { simpanBarang } from "@/app/admin/aksi";
-import { KATEGORI } from "@/lib/data-barang";
 import TombolKirim from "./TombolKirim";
 
-const KOSONG = {
-  kode: "",
-  nama: "",
-  kategori: "",
-  harga: "",
-  stok: "",
-  satuan: "pcs",
-};
+const KOSONG = { kode: "", nama: "", kategori_id: "", harga: "", stok: "", satuan: "pcs" };
 
 function Kolom({ id, label, galat, children }) {
   return (
@@ -34,16 +26,18 @@ function Kolom({ id, label, galat, children }) {
 /**
  * Form tambah/ubah barang yang dikirim ke Server Action. Tanpa useState untuk setiap kolom:
  * nilai dibaca server dari FormData, dan dikembalikan lewat keadaan bila validasi gagal.
+ * daftarKategori datang dari database (P15), bukan dari konstanta di kode.
  */
-export default function FormBarangAdmin({ barang }) {
+export default function FormBarangAdmin({ barang, daftarKategori }) {
   const awal = barang
-    ? { ...barang, harga: String(barang.harga), stok: String(barang.stok) }
+    ? {
+        ...barang,
+        kategori_id: String(barang.kategori_id),
+        harga: String(barang.harga),
+        stok: String(barang.stok),
+      }
     : KOSONG;
-  const [keadaan, aksi] = useActionState(simpanBarang, {
-    pesan: "",
-    galat: {},
-    isian: awal,
-  });
+  const [keadaan, aksi] = useActionState(simpanBarang, { pesan: "", galat: {}, isian: awal });
   const { galat, isian } = keadaan;
 
   const kelas = (k) =>
@@ -62,10 +56,7 @@ export default function FormBarangAdmin({ barang }) {
       {barang && <input type="hidden" name="id" value={barang.id} />}
 
       {keadaan.pesan && (
-        <p
-          role="alert"
-          className="rounded-lg bg-red-50 px-4 py-2 text-red-800 sm:col-span-2"
-        >
+        <p role="alert" className="rounded-lg bg-red-50 px-4 py-2 text-red-800 sm:col-span-2">
           {keadaan.pesan}
         </p>
       )}
@@ -80,6 +71,7 @@ export default function FormBarangAdmin({ barang }) {
           {...aria("kode")}
         />
       </Kolom>
+
       <Kolom id="nama" label="Nama barang" galat={galat.nama}>
         <input
           id="nama"
@@ -89,24 +81,26 @@ export default function FormBarangAdmin({ barang }) {
           {...aria("nama")}
         />
       </Kolom>
-      <Kolom id="kategori" label="Kategori" galat={galat.kategori}>
+
+      <Kolom id="kategori_id" label="Kategori" galat={galat.kategori_id}>
         {/* key: React 19 mengosongkan form setelah aksi; <select> perlu dipasang ulang agar memakai nilai terakhir */}
         <select
-          key={isian.kategori}
-          id="kategori"
-          name="kategori"
-          defaultValue={isian.kategori}
-          className={kelas("kategori")}
-          {...aria("kategori")}
+          key={isian.kategori_id}
+          id="kategori_id"
+          name="kategori_id"
+          defaultValue={isian.kategori_id}
+          className={kelas("kategori_id")}
+          {...aria("kategori_id")}
         >
           <option value="">Pilih kategori</option>
-          {KATEGORI.map((k) => (
-            <option key={k} value={k}>
-              {k}
+          {daftarKategori.map((k) => (
+            <option key={k.id} value={k.id}>
+              {k.nama}
             </option>
           ))}
         </select>
       </Kolom>
+
       <Kolom id="satuan" label="Satuan" galat={galat.satuan}>
         <input
           id="satuan"
@@ -116,6 +110,7 @@ export default function FormBarangAdmin({ barang }) {
           {...aria("satuan")}
         />
       </Kolom>
+
       <Kolom id="harga" label="Harga (Rp)" galat={galat.harga}>
         <input
           id="harga"
@@ -126,6 +121,7 @@ export default function FormBarangAdmin({ barang }) {
           {...aria("harga")}
         />
       </Kolom>
+
       <Kolom id="stok" label="Stok" galat={galat.stok}>
         <input
           id="stok"
@@ -138,9 +134,7 @@ export default function FormBarangAdmin({ barang }) {
       </Kolom>
 
       <div className="flex gap-3 sm:col-span-2">
-        <TombolKirim>
-          {barang ? "Simpan perubahan" : "Tambah barang"}
-        </TombolKirim>
+        <TombolKirim>{barang ? "Simpan perubahan" : "Tambah barang"}</TombolKirim>
         <Link
           href="/admin/barang"
           className="rounded-lg px-4 py-2 text-sm font-semibold text-teal-700 hover:bg-teal-50"

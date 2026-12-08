@@ -16,7 +16,7 @@ const KUERI_AWAL = { kata: "", kategori: "", urut: "nama-naik", halaman: 1 };
  * Katalog hanya-baca: data datang dari Server Component lewat props,
  * pencarian/filter/pagination tetap di browser (Pertemuan 6).
  */
-export default function KatalogBarang({ daftar }) {
+export default function KatalogBarang({ daftar, daftarKategori }) {
   const [kueri, setKueri] = useState(KUERI_AWAL);
   const kataTunda = useDebounce(kueri.kata, 300);
   const hasil = terapkanKueri(daftar, { ...kueri, kata: kataTunda });
@@ -55,7 +55,7 @@ export default function KatalogBarang({ daftar }) {
 
   return (
     <div className="space-y-4">
-      <KontrolDaftar kueri={kueri} onUbah={ubahKueri} />
+      <KontrolDaftar kueri={kueri} onUbah={ubahKueri} daftarKategori={daftarKategori} />
       <p className="text-sm text-slate-600" aria-live="polite">
         {hasil.total === daftar.length
           ? `${hasil.total} barang`
